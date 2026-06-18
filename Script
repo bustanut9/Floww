@@ -1,0 +1,616 @@
+-- =================================================================
+-- FLOWW.AA // up incoming HvH and CC
+-- =================================================================
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local LocalPlayer = Players.LocalPlayer
+
+-- ==================== FLOW console ====================
+print("\n")
+print("   ███████╗██╗     ██████ ╗ ██╗    ██╗██╗    ██╗")
+print("   ██╔════╝██║     ██   ██║ ██║    ██║██║    ██║")
+print("   █████╗  ██║     ██   ██║ ██║ █╗ ██║██║ █╗ ██║")
+print("   ██╔══╝  ██║     ██   ██║ ██║███╗██║██║███╗██║")
+print("   ██║     ███████╗██████ ╝ ╚███╔███╔╝╚███╔███╔╝")
+print("   ╚═╝     ╚══════╝╚═════╝   ╚══╝╚══╝  ╚══╝╚══╝ ")
+print("                F     L     O     W     W")
+print("\n")
+
+-- ==================== FLOWW Intro ====================
+local function PlayFlowwIntro(callback)
+	local screenGui = Instance.new("ScreenGui")
+	screenGui.Name = "FlowwIntro"
+	screenGui.IgnoreGuiInset = true
+	screenGui.ResetOnSpawn = false
+	screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+	local container = Instance.new("Frame")
+	container.Size = UDim2.new(0.85, 0, 0.42, 0)
+	container.Position = UDim2.new(0.5, 0, 0.5, 0)
+	container.AnchorPoint = Vector2.new(0.5, 0.5)
+	container.BackgroundTransparency = 1
+	container.Parent = screenGui
+
+	local lettersContainer = Instance.new("Frame")
+	lettersContainer.Size = UDim2.new(1, 0, 1, 0)
+	lettersContainer.BackgroundTransparency = 1
+	lettersContainer.Parent = container
+
+	local letterTexts = {}
+	local letterChars = {"F", "L", "O", "W", "W"}
+	local spacing = 0.118
+
+	for i, char in ipairs(letterChars) do
+		local letterFrame = Instance.new("Frame")
+		letterFrame.Size = UDim2.new(0.155, 0, 1, 0)
+		letterFrame.Position = UDim2.new((i-1) * spacing, 0, 0, 0)
+		letterFrame.BackgroundTransparency = 1
+		letterFrame.Parent = lettersContainer
+
+		local letterLabel = Instance.new("TextLabel")
+		letterLabel.Size = UDim2.new(1, 0, 1, 0)
+		letterLabel.BackgroundTransparency = 1
+		letterLabel.Text = char
+		letterLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+		letterLabel.TextScaled = true
+		letterLabel.TextStrokeTransparency = 0
+		letterLabel.TextStrokeColor3 = Color3.fromRGB(255, 255, 255)
+		letterLabel.FontFace = Font.new("rbxassetid://PASTE_RUSTIC_ROADWAY_ID_HERE")
+		if letterLabel.FontFace.Family == "" then
+			letterLabel.FontFace = Font.new("Arial", Enum.FontWeight.Regular)
+		end
+		letterLabel.TextTransparency = 1
+		letterLabel.Parent = letterFrame
+
+		letterTexts[i] = letterLabel
+	end
+
+	local circleContainer = Instance.new("Frame")
+	circleContainer.Size = UDim2.new(1, 0, 1, 0)
+	circleContainer.BackgroundTransparency = 1
+	circleContainer.ZIndex = 10
+	circleContainer.Parent = container
+
+	for i = 1, 5 do
+		for j = 1, 3 do
+			local circle = Instance.new("Frame")
+			circle.BackgroundColor3 = Color3.fromRGB(0, 120, 255)
+			circle.BorderSizePixel = 0
+			local size = math.random(18, 44)
+			circle.Size = UDim2.new(0, size, 0, size)
+
+			local baseX = (i - 1) / 4
+			local offsetX = math.random(-32, 32) / 100
+			local offsetY = math.random(-34, 26) / 100
+
+			circle.Position = UDim2.new(baseX + offsetX, 0, 0.48 + offsetY, 0)
+			circle.AnchorPoint = Vector2.new(0.5, 0.5)
+			circle.BackgroundTransparency = 0.52 + (j * 0.08)
+			circle.Rotation = math.random(-40, 40)
+			circle.Parent = circleContainer
+
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(1, 0)
+			corner.Parent = circle
+
+			local stroke = Instance.new("UIStroke")
+			stroke.Thickness = 4
+			stroke.Color = Color3.fromRGB(255, 255, 255)
+			stroke.Transparency = 0.4
+			stroke.Parent = circle
+		end
+	end
+
+	-- effects for loading screen
+	local fadeInInfo = TweenInfo.new(2.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	container.Size = UDim2.new(0.72, 0, 0.36, 0)
+	TweenService:Create(container, fadeInInfo, {Size = UDim2.new(0.85, 0, 0.42, 0)}):Play()
+
+	for _, letter in ipairs(letterTexts) do
+		TweenService:Create(letter, fadeInInfo, {TextTransparency = 0}):Play()
+	end
+
+	local floatingConnections = {}
+	task.delay(0.4, function()
+		local timeOffset = 0
+		local conn = RunService.Heartbeat:Connect(function(dt)
+			timeOffset += dt * 1.45
+			local floatY = math.sin(timeOffset * 1.1) * 5
+			container.Position = UDim2.new(0.5, 0, 0.5, floatY)
+
+			for idx, circle in ipairs(circleContainer:GetChildren()) do
+				if circle:IsA("Frame") and circle:FindFirstChild("UICorner") then
+					local phase = timeOffset + idx * 0.75
+					local bobY = math.sin(phase) * 3.2
+					local bobX = math.cos(phase * 0.55) * 2.1
+					circle.Position = UDim2.new(circle.Position.X.Scale, bobX, circle.Position.Y.Scale, bobY)
+				end
+			end
+		end)
+		table.insert(floatingConnections, conn)
+	end)
+
+	-- outro for intro
+	task.delay(4.4, function()
+		for _, conn in ipairs(floatingConnections) do
+			if conn then conn:Disconnect() end
+		end
+
+		local fadeOutInfo = TweenInfo.new(1.45, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		for _, letter in ipairs(letterTexts) do
+			TweenService:Create(letter, fadeOutInfo, {TextTransparency = 1}):Play()
+		end
+		TweenService:Create(container, fadeOutInfo, {Size = UDim2.new(0.78, 0, 0.38, 0)}):Play()
+
+		for _, circle in ipairs(circleContainer:GetChildren()) do
+			if circle:IsA("Frame") then
+				TweenService:Create(circle, fadeOutInfo, {BackgroundTransparency = 1}):Play()
+			end
+		end
+
+		task.delay(0.75, function()
+			lettersContainer:Destroy()
+			circleContainer:Destroy()
+
+			local centerX = container.AbsolutePosition.X + container.AbsoluteSize.X / 2
+			local centerY = container.AbsolutePosition.Y + container.AbsoluteSize.Y / 2
+
+			for i = 1, 200 do
+				local particle = Instance.new("Frame")
+				particle.Size = UDim2.new(0, math.random(8, 23), 0, math.random(8, 23))
+				particle.BackgroundColor3 = Color3.fromRGB(0, 120, 255)
+				particle.BorderSizePixel = 0
+
+				local spawnOffsetX = (math.random() - 0.5) * 400
+				local spawnOffsetY = (math.random() - 0.5) * 240
+				particle.Position = UDim2.fromOffset(centerX + spawnOffsetX, centerY + spawnOffsetY)
+				particle.Parent = screenGui
+
+				local angle = math.random() * math.pi * 2
+				local dist = math.random(230, 590)
+				local targetX = centerX + math.cos(angle) * dist
+				local targetY = centerY + math.sin(angle) * dist
+
+				local pTween = TweenService:Create(particle, TweenInfo.new(1.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					Position = UDim2.fromOffset(targetX, targetY),
+					BackgroundTransparency = 1,
+					Rotation = math.random(-1250, 1250),
+					Size = UDim2.new(0, 0, 0, 0)
+				})
+				pTween:Play()
+				pTween.Completed:Connect(function() particle:Destroy() end)
+			end
+		end)
+
+		task.delay(2, function()
+			screenGui:Destroy()
+			if callback then callback() end
+		end)
+	end)
+end
+
+-- ==================== intro end ====================
+PlayFlowwIntro(function()
+	-- ==================== SETTINGS ====================
+	local Settings = {
+		Enabled = true,
+		Visible = true,
+		Keybind = Enum.KeyCode.RightShift,
+		Accent = Color3.fromHSV(0.6, 0.8, 1),
+	   
+		-- Rage
+		RageEnabled = false,
+		RageRadius = 6000,
+		RageDepth = -8000,
+		ResolverBreaker = true,
+	   
+		-- Legit
+		LegitEnabled = false,
+		LegitMode = "Y-OFFSET",
+		LegitPower = -35,
+	   
+		-- Visuals
+		PhantomEsp = false,
+		PhantomPrediction = 0.138
+	}
+
+	local CurrentFakeVelocity = Vector3.new(0,0,0)
+
+	local Theme = {
+		Main = {},
+		Accent = {},
+		Containers = {}
+	}
+
+	-- ==================== UI CORE ====================
+	local ScreenGui = Instance.new("ScreenGui", LocalPlayer.PlayerGui)
+	ScreenGui.Name = "floww_v16_global"
+	ScreenGui.ResetOnSpawn = false
+
+	local Main = Instance.new("Frame", ScreenGui)
+	Main.Size = UDim2.new(0, 280, 0, 365)
+	Main.Position = UDim2.new(0.5, -140, 0.45, 0)
+	Main.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+	Main.BorderSizePixel = 0
+	Main.Active = true
+	table.insert(Theme.Main, Main)
+
+	local Stroke = Instance.new("UIStroke", Main)
+	Stroke.Color = Settings.Accent
+	Stroke.Thickness = 1.8
+	Stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+	Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 4)
+
+	-- ==================== Draggability ====================
+	local Header = Instance.new("Frame", Main)
+	Header.Size = UDim2.new(1, 0, 0, 35)
+	Header.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+	Header.BorderSizePixel = 0
+	Instance.new("UICorner", Header).CornerRadius = UDim.new(0, 4)
+	table.insert(Theme.Containers, Header)
+
+	local function makeDraggable()
+		local dragging = false
+		local dragStart = nil
+		local startPos = nil
+
+		local function updateInput(input)
+			if dragging and dragStart then
+				local delta = input.Position - dragStart
+				Main.Position = UDim2.new(
+					startPos.X.Scale,
+					startPos.X.Offset + delta.X,
+					startPos.Y.Scale,
+					startPos.Y.Offset + delta.Y
+				)
+			end
+		end
+
+		Header.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or 
+			   input.UserInputType == Enum.UserInputType.Touch then
+				dragging = true
+				dragStart = input.Position
+				startPos = Main.Position
+
+				input.Changed:Connect(function()
+					if input.UserInputState == Enum.UserInputState.End then
+						dragging = false
+					end
+				end)
+			end
+		end)
+
+		UserInputService.InputChanged:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseMovement or 
+			   input.UserInputType == Enum.UserInputType.Touch then
+				updateInput(input)
+			end
+		end)
+	end
+	makeDraggable()
+
+	local Title = Instance.new("TextLabel", Header)
+	Title.Size = UDim2.new(1, 0, 1, 0)
+	Title.Position = UDim2.new(0, 15, 0, 0)
+	Title.Text = "FLOWW.AA"
+	Title.TextColor3 = Settings.Accent
+	Title.Font = Enum.Font.Code
+	Title.TextSize = 12
+	Title.BackgroundTransparency = 1
+	Title.TextXAlignment = Enum.TextXAlignment.Left
+	table.insert(Theme.Accent, Title)
+
+	local CloseBtn = Instance.new("TextButton", Header)
+	CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+	CloseBtn.Position = UDim2.new(1, -35, 0, 2)
+	CloseBtn.Text = "X"
+	CloseBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
+	CloseBtn.Font = Enum.Font.Code
+	CloseBtn.TextSize = 14
+	CloseBtn.BackgroundTransparency = 1
+	CloseBtn.MouseButton1Click:Connect(function()
+		ScreenGui:Destroy()
+		Settings.Enabled = false
+	end)
+
+	local Content = Instance.new("Frame", Main)
+	Content.Size = UDim2.new(1, 0, 1, -35)
+	Content.Position = UDim2.new(0, 0, 0, 35)
+	Content.BackgroundTransparency = 1
+
+	local TabBar = Instance.new("Frame", Content)
+	TabBar.Size = UDim2.new(1, 0, 0, 30)
+	TabBar.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
+	TabBar.BorderSizePixel = 0
+	table.insert(Theme.Containers, TabBar)
+
+	local function crTab(name, x)
+		local b = Instance.new("TextButton", TabBar)
+		b.Size = UDim2.new(0.333, 0, 1, 0)
+		b.Position = UDim2.new(x, 0, 0, 0)
+		b.Text = name
+		b.Font = Enum.Font.Code
+		b.TextSize = 10
+		b.TextColor3 = Color3.fromRGB(150, 150, 150)
+		b.BackgroundTransparency = 1
+		return b
+	end
+
+	local RageB = crTab("RAGE", 0)
+	RageB.TextColor3 = Color3.fromRGB(255, 255, 255)
+	local LegitB = crTab("LEGIT", 0.333)
+	local VisualB = crTab("VISUALS", 0.666)
+
+	local RageP = Instance.new("Frame", Content)
+	RageP.Size = UDim2.new(1, 0, 1, -30)
+	RageP.Position = UDim2.new(0, 0, 0, 30)
+	RageP.BackgroundTransparency = 1
+
+	local LegitP = Instance.new("Frame", Content)
+	LegitP.Size = RageP.Size
+	LegitP.Position = RageP.Position
+	LegitP.Visible = false
+	LegitP.BackgroundTransparency = 1
+
+	local VisualP = Instance.new("Frame", Content)
+	VisualP.Size = RageP.Size
+	VisualP.Position = RageP.Position
+	VisualP.Visible = false
+	VisualP.BackgroundTransparency = 1
+
+	local function sw(p, b)
+		RageP.Visible = false
+		LegitP.Visible = false
+		VisualP.Visible = false
+		RageB.TextColor3 = Color3.fromRGB(140,140,140)
+		LegitB.TextColor3 = Color3.fromRGB(140,140,140)
+		VisualB.TextColor3 = Color3.fromRGB(140,140,140)
+		p.Visible = true
+		b.TextColor3 = Color3.fromRGB(255,255,255)
+	end
+
+	RageB.MouseButton1Click:Connect(function() sw(RageP, RageB) end)
+	LegitB.MouseButton1Click:Connect(function() sw(LegitP, LegitB) end)
+	VisualB.MouseButton1Click:Connect(function() sw(VisualP, VisualB) end)
+
+	-- UI Builders
+	local function createToggle(parent, text, y, key)
+		local b = Instance.new("TextButton", parent)
+		b.Size = UDim2.new(0.9, 0, 0, 32)
+		b.Position = UDim2.new(0.05, 0, 0, y)
+		b.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+		b.Text = text .. ": " .. (Settings[key] and "ON" or "OFF")
+		b.Font = Enum.Font.Code
+		b.TextSize = 10
+		Instance.new("UICorner", b)
+		table.insert(Theme.Containers, b)
+		if Settings[key] then 
+			table.insert(Theme.Accent, b) 
+		else 
+			b.TextColor3 = Color3.fromRGB(255,100,100) 
+		end
+		b.MouseButton1Click:Connect(function()
+			Settings[key] = not Settings[key]
+			b.Text = text .. ": " .. (Settings[key] and "ON" or "OFF")
+			if Settings[key] then 
+				b.TextColor3 = Settings.Accent
+				table.insert(Theme.Accent, b)
+			else 
+				b.TextColor3 = Color3.fromRGB(255,100,100)
+			end
+		end)
+	end
+
+	local function createSlider(parent, name, y, min, max, key)
+		local container = Instance.new("Frame", parent)
+		container.Size = UDim2.new(0.9, 0, 0, 45)
+		container.Position = UDim2.new(0.05, 0, 0, y)
+		container.BackgroundTransparency = 1
+
+		local l = Instance.new("TextLabel", container)
+		l.Size = UDim2.new(0.5, 0, 0, 15)
+		l.Text = name
+		l.TextColor3 = Color3.fromRGB(180, 180, 180)
+		l.Font = Enum.Font.Code
+		l.TextSize = 9
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.BackgroundTransparency = 1
+
+		local box = Instance.new("TextBox", container)
+		box.Size = UDim2.new(0, 60, 0, 18)
+		box.Position = UDim2.new(1, -60, 0, 0)
+		box.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+		box.Text = tostring(Settings[key])
+		box.TextColor3 = Settings.Accent
+		box.Font = Enum.Font.Code
+		box.TextSize = 9
+		Instance.new("UICorner", box)
+
+		local tray = Instance.new("Frame", container)
+		tray.Size = UDim2.new(1, 0, 0, 6)
+		tray.Position = UDim2.new(0, 0, 0, 26)
+		tray.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+		tray.BorderSizePixel = 0
+		Instance.new("UICorner", tray)
+
+		local fill = Instance.new("Frame", tray)
+		fill.Size = UDim2.new(math.clamp((Settings[key]-min)/(max-min), 0, 1), 0, 1, 0)
+		fill.BackgroundColor3 = Settings.Accent
+		fill.BorderSizePixel = 0
+		Instance.new("UICorner", fill)
+
+		table.insert(Theme.Containers, tray)
+		table.insert(Theme.Containers, box)
+		table.insert(Theme.Accent, box)
+		table.insert(Theme.Accent, fill)
+
+		local dg = false
+		local function up(v)
+			v = math.clamp(math.floor(v), min, max)
+			Settings[key] = v
+			box.Text = v
+			fill.Size = UDim2.new((v - min) / (max - min), 0, 1, 0)
+		end
+
+		tray.InputBegan:Connect(function(i)
+			if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dg = true end
+		end)
+		UserInputService.InputChanged:Connect(function(i)
+			if dg and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+				up(min + (max-min)*math.clamp((i.Position.X - tray.AbsolutePosition.X)/tray.AbsoluteSize.X, 0, 1))
+			end
+		end)
+		UserInputService.InputEnded:Connect(function() dg = false end)
+	end
+
+	-- Pages Setup
+	createToggle(RageP, "ACTIVE", 10, "RageEnabled")
+	createToggle(RageP, "RESOLVER BREAKER", 50, "ResolverBreaker")
+	createSlider(RageP, "RADIUS", 95, 0, 15000, "RageRadius")
+	createSlider(RageP, "DEPTH", 145, -20000, 0, "RageDepth")
+
+	createToggle(LegitP, "ACTIVE", 10, "LegitEnabled")
+
+	local ModeB = Instance.new("TextButton", LegitP)
+	ModeB.Size = UDim2.new(0.9, 0, 0, 32)
+	ModeB.Position = UDim2.new(0.05, 0, 0, 50)
+	ModeB.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+	ModeB.Text = "MODE: " .. Settings.LegitMode
+	ModeB.TextColor3 = Settings.Accent
+	ModeB.Font = Enum.Font.Code
+	ModeB.TextSize = 10
+	Instance.new("UICorner", ModeB)
+	table.insert(Theme.Containers, ModeB)
+	table.insert(Theme.Accent, ModeB)
+
+	local ms = {"Y-OFFSET", "SKY", "UNDERGROUND"}
+	local curm = 1
+	ModeB.MouseButton1Click:Connect(function()
+		curm = curm % #ms + 1
+		Settings.LegitMode = ms[curm]
+		ModeB.Text = "MODE: " .. ms[curm]
+	end)
+
+	createSlider(LegitP, "POWER", 100, -1000, 1000, "LegitPower")
+	createToggle(VisualP, "PHANTOM TRACKER", 10, "PhantomEsp")
+
+	-- Hue Slider
+	local HueTray = Instance.new("Frame", VisualP)
+	HueTray.Size = UDim2.new(0.9, 0, 0, 20)
+	HueTray.Position = UDim2.new(0.05, 0, 0, 60)
+	HueTray.BorderSizePixel = 0
+	Instance.new("UICorner", HueTray)
+
+	local HueGrad = Instance.new("UIGradient", HueTray)
+	HueGrad.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(255,0,0)),
+		ColorSequenceKeypoint.new(0.2, Color3.fromRGB(255,255,0)),
+		ColorSequenceKeypoint.new(0.4, Color3.fromRGB(0,255,0)),
+		ColorSequenceKeypoint.new(0.6, Color3.fromRGB(0,255,255)),
+		ColorSequenceKeypoint.new(0.8, Color3.fromRGB(0,0,255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255,0,255))
+	})
+
+	local HuePoint = Instance.new("Frame", HueTray)
+	HuePoint.Size = UDim2.new(0, 4, 1, 4)
+	HuePoint.Position = UDim2.new(0.5, -2, 0, -2)
+	HuePoint.BackgroundColor3 = Color3.new(1,1,1)
+	HuePoint.BorderSizePixel = 0
+
+	local huedr = false
+	local function updateGlobalColor(x)
+		local perc = math.clamp((x - HueTray.AbsolutePosition.X) / HueTray.AbsoluteSize.X, 0, 1)
+		HuePoint.Position = UDim2.new(perc, -2, 0, -2)
+		Settings.Accent = Color3.fromHSV(perc, 0.8, 1)
+		local DarkTheme = Color3.fromHSV(perc, 0.8, 0.05)
+		local MidTheme = Color3.fromHSV(perc, 0.8, 0.12)
+	   
+		Stroke.Color = Settings.Accent
+		for _, o in pairs(Theme.Main) do o.BackgroundColor3 = DarkTheme end
+		for _, o in pairs(Theme.Containers) do o.BackgroundColor3 = MidTheme end
+		for _, o in pairs(Theme.Accent) do
+			if o:IsA("TextLabel") or o:IsA("TextButton") or o:IsA("TextBox") then 
+				o.TextColor3 = Settings.Accent
+			else 
+				o.BackgroundColor3 = Settings.Accent 
+			end
+		end
+	end
+
+	HueTray.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			huedr = true
+			updateGlobalColor(i.Position.X)
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(i)
+		if huedr and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+			updateGlobalColor(i.Position.X)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function() huedr = false end)
+
+	-- ==================== Rendering ig ====================
+	local phP = Instance.new("Part")
+	phP.Size = Vector3.new(4, 5, 2)
+	phP.Anchored = true
+	phP.CanCollide = false
+	phP.Transparency = 1
+	phP.Material = Enum.Material.ForceField
+
+	local phH = Instance.new("Highlight", phP)
+
+	RunService.RenderStepped:Connect(function()
+		local Root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+		if Settings.PhantomEsp and Root then
+			phP.Parent = workspace
+			phH.FillColor = Settings.Accent
+			phH.Enabled = true
+			phP.CFrame = CFrame.new(Root.Position + (CurrentFakeVelocity * Settings.PhantomPrediction))
+		else
+			phH.Enabled = false
+			phP.Parent = nil
+		end
+	end)
+
+	RunService.Heartbeat:Connect(function()
+		if not Settings.Enabled then return end
+		local Root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+		if not Root then return end
+		local oldV = Root.AssemblyLinearVelocity
+		local fakeV = Vector3.new(0,0,0)
+	   
+		if Settings.RageEnabled then
+			local t = tick() * 20
+			fakeV = Vector3.new(math.cos(t) * Settings.RageRadius, Settings.RageDepth, math.sin(t) * Settings.RageRadius)
+			if Settings.ResolverBreaker then 
+				fakeV = fakeV + Vector3.new(math.random(-5000,5000), math.random(-5000,5000), math.random(-5000,5000)) 
+			end
+		elseif Settings.LegitEnabled then
+			local p = Settings.LegitPower
+			fakeV = Settings.LegitMode == "SKY" and Vector3.new(0, 9500, 0) 
+				 or Settings.LegitMode == "UNDERGROUND" and Vector3.new(0, -9500, 0) 
+				 or Vector3.new(p, -5, p)
+		end
+	   
+		CurrentFakeVelocity = fakeV
+		if Settings.RageEnabled or Settings.LegitEnabled then
+			Root.AssemblyLinearVelocity = fakeV
+			RunService.RenderStepped:Wait()
+			if Root and Root.Parent then Root.AssemblyLinearVelocity = oldV end
+		end
+	end)
+
+	UserInputService.InputBegan:Connect(function(i, p)
+		if not p and i.KeyCode == Settings.Keybind then
+			Main.Visible = not Main.Visible
+		end
+	end)
+
+	print("FLOWW.AA starter is loaded 90dyz made this btw boi🥭")
+end)
